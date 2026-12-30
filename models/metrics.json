@@ -1,0 +1,58 @@
+{
+  "n_rows": 300,
+  "train_n": 240,
+  "test_n": 60,
+  "frontier_count_non_oriented": 1,
+  "e0_non_oriented_min": 0.1064,
+  "e0_non_oriented_max": 0.8962,
+  "e0_non_oriented_mean": 0.4024,
+  "regression_test": [
+    {
+      "model": "mean_baseline",
+      "mae": 0.1198,
+      "rmse": 0.1491,
+      "r2": -0.0005
+    },
+    {
+      "model": "random_forest",
+      "mae": 0.0279,
+      "rmse": 0.0405,
+      "r2": 0.9263
+    },
+    {
+      "model": "mlp_sklearn",
+      "mae": 0.035,
+      "rmse": 0.0463,
+      "r2": 0.9035
+    }
+  ],
+  "classification_test": [
+    {
+      "model": "most_frequent_baseline",
+      "accuracy": 0.4,
+      "macro_f1": 0.1905
+    },
+    {
+      "model": "random_forest",
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    }
+  ],
+  "regressor_feature_importance": {
+    "x1_OpCost": 0.089,
+    "x2_Staff": 0.0332,
+    "z1_GreenDeposits": 0.0288,
+    "z2_ESGAccounts": 0.0425,
+    "y1_GreenRevenue": 0.7674,
+    "y2_CarbonNPL": 0.039
+  },
+  "classifier_feature_importance": {
+    "x1_OpCost": 0.1041,
+    "x2_Staff": 0.1537,
+    "z1_GreenDeposits": 0.202,
+    "z2_ESGAccounts": 0.2505,
+    "y1_GreenRevenue": 0.1835,
+    "y2_CarbonNPL": 0.1062
+  },
+  "note": "Synthetic 300-branch dataset; 80/20 stratified hold-out split (n=60 test rows)."
+}
