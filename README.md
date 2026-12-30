@@ -1,25 +1,53 @@
-# 🌿 AI-Augmented Two-Stage SBM-NDEA Engine: Green Banking Efficiency
+# AI-Augmented Two-Stage SBM-NDEA Engine: Green Banking Efficiency (300 Branches)
 
-An enterprise-grade analytical platform that combines Tone’s mathematical **Slack-Based Measure Two-Stage Network Data Envelopment Analysis (SBM-NDEA)** with a **Deep Learning Surrogate Engine** to evaluate, predict, and optimize green banking operations across commercial branch networks.
+An educational platform combining **Tone's Two-Stage Network Slack-Based Measure (SBM-NDEA)** with **Random Forest** and **scikit-learn MLP** surrogate models in an interactive Streamlit + Plotly dashboard.
 
----
+> **Synthetic Dataset Notice:** All 300 branches in `bank_efficiency_data.csv` and `True_Archetype` labels are simulated for educational demonstration — not real bank data.
 
-## 📌 Key Features
-
-* **Two-Stage SBM Optimization Engine:** Implements non-radial Slack-Based Measure formulations (Input-Oriented, Output-Oriented, and Non-Oriented Charnes-Cooper models) using `scipy.optimize.linprog` with the HiGHS solver.
-* **Carbon Credit Risk Penalization:** Directly incorporates carbon-heavy Non-Performing Loans ($y_2$) as undesirable output risk penalties within Stage 2 operations.
-* **AI/DL Surrogate Layer:** Integrates Multi-Layer Perceptron (MLP/PyTorch) and Random Forest models to surrogate linear programs, achieving sub-millisecond efficiency scoring ($<1\text{ ms}$) for out-of-sample branches and live scenario modeling.
-* **Explainable AI (XAI) Bottleneck Diagnostics:** Extracts global network drivers and feature importances to flag whether branches fail due to front-office operations or back-office ESG risk conversion.
-* **Interactive Enterprise Dashboard:** Includes a full-stack Streamlit app featuring Plotly visualizations for individual branch audits, prescriptive target improvement charts, and dynamic custom health checks.
-
----
-
-## 🏗️ Two-Stage Network Architecture
-
+## Two-Stage Network Architecture
 ```text
-[ Operational Inputs ]           [ Intermediate Measures ]                 [ Final Outputs ]
-(Stage 1)                          (Stage 1 ➔ Stage 2)                    (Stage 2)
+[ Operational Inputs ]             [ Intermediate Measures ]                 [ Final Outputs ]
+(Stage 1)                          (Stage 1 -> Stage 2)                      (Stage 2)
 
-x1: Operational Overhead ──┐                                         ┌──► y1: Net Green Revenue (Desirable)
-                           ├──► [ STAGE 1: GREEN CONVERSION ] ──► z1: Green Deposits ──┼──►
-x2: FTE Staff Count      ──┘                                  ──► z2: ESG Accounts   ──┴──► y2: Carbon-Heavy NPLs (Risk Penalty)
+x1: Operational Cost ($M)   ──┐                                         ┌──► y1: Green Revenue ($M)
+                              ├──► [ STAGE 1: GREEN CONVERSION ] ───────┼──►
+x2: FTE Staff Count         ──┘     z1: Green Deposits ($M)             └──► y2: Carbon NPLs ($M, risk penalty)
+                                    z2: ESG Accounts
+```
+
+## Honest Surrogate Evaluation (80/20 Stratified Split, `n=240` train / `n=60` test)
+Results computed directly by `python train.py` and saved in `models/metrics.json`:
+
+### Regression (`E0_NonOriented` efficiency score — lower MAE/RMSE is better)
+| Model | Test MAE | Test RMSE | Test R² |
+| :--- | ---: | ---: | ---: |
+| `mean_baseline` | 0.1198 | 0.1491 | -0.0005 |
+| `random_forest` | 0.0279 | 0.0405 | 0.9263 |
+| `mlp_sklearn` (`StandardScaler` + `MLP(64,32)`) | 0.0350 | 0.0463 | 0.9035 |
+
+### Classification (synthetic `True_Archetype` group)
+| Model | Test Accuracy | Test Macro-F1 |
+| :--- | ---: | ---: |
+| `most_frequent_baseline` | 0.4000 | 0.1905 |
+| `random_forest` | 1.0000 | 1.0000 |
+
+> **Key honesty notes:**
+> - Only **1 of 300** branches has zero SBM slacks (range of `E0_NonOriented`: `0.1064`–`0.8962`). Earlier code mapped synthetic `Archetype_A` (including `BR_001` at `53.1%` and `BR_002` at `47.3%`) to `'Efficient'`, hiding real reduction targets. Now frontier status is checked strictly from actual SBM scores/slacks (`E0 >= 0.99` or zero slacks).
+> - Surrogates approximate the LP scores on synthetic data — do not assume identical accuracy on real banking networks.
+
+## Key Fixes in This Version
+- **Fixed `scikit-learn` pickle crash:** Old root `sbm_rf_model.joblib` was pickled in `scikit-learn 1.7.2` and threw `TypeError` on `1.10.0`. `train.py` writes fresh pinned models to `models/surrogates.joblib` + `models/metrics.json`.
+- **Wired up MLP side-by-side with RF** in Tabs 3 & 4 (previously `mlp_reg` and `scaler` were loaded and never used).
+- **Removed unused `torch`** from `requirements.txt` (the saved MLP surrogate is `sklearn.neural_network.MLPRegressor`).
+- **Restored Tab 4's missing Executive Diagnostic & Action Plan + 300-Branch Network Average table.**
+- **Completed truncated `README.md`**, separated regressor (`y1_GreenRevenue` = **76.7%**) vs. classifier feature importance in Tab 2, updated Streamlit `width="stretch"`, added `.gitignore`, pinned `requirements.txt`, and added offline `pytest` checks.
+
+*(Legacy files `ml_train.csv.csv` and root `sbm_*.joblib` were left untouched for reference — you may optionally delete them once satisfied.)*
+
+## Quickstart
+```bash
+pip install -r requirements.txt
+python train.py                        # trains RF + MLP surrogates & writes models/metrics.json
+python -m pytest -v                    # runs offline data, frontier & reload tests
+streamlit run StreamlitGreenBankCode.py
+```
