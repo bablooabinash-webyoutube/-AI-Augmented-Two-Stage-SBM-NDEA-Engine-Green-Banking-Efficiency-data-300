@@ -4,6 +4,17 @@ An educational platform combining **Tone's Two-Stage Network Slack-Based Measure
 
 > **Synthetic Dataset Notice:** All 300 branches in `bank_efficiency_data.csv` and `True_Archetype` labels are simulated for educational demonstration — not real bank data.
 
+## Visual Results
+
+### Held-Out Surrogate Model Performance (`n=60` Test Split)
+![SBM surrogate RMSE and R2 comparison](docs/images/surrogate_validation.png)
+
+### Regressor vs. Classifier Feature Importance
+![Side-by-side regressor and classifier feature importance](docs/images/xai_reg_vs_cls.png)
+
+### SBM Efficiency Distribution Across Synthetic Groups
+![SBM efficiency histogram across 300 branches](docs/images/efficiency_distribution.png)
+
 ## Two-Stage Network Architecture
 ```text
 [ Operational Inputs ]             [ Intermediate Measures ]                 [ Final Outputs ]
