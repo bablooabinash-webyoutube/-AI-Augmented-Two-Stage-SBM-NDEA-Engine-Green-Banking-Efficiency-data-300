@@ -42,6 +42,13 @@ def _clean_zero(val: float) -> float:
     return 0.0 if abs(float(val)) < 1e-9 else float(val)
 
 
+def _ordinal(n: int) -> str:
+    """Format integers properly as 1st, 2nd, 3rd, 53rd (never '53th')."""
+    if 11 <= (n % 100) <= 13:
+        return f"{n}th"
+    return f"{n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th') }"
+
+
 def _is_on_frontier(row: pd.Series, e0_col: str) -> bool:
     """Check actual SBM frontier status — NEVER trust synthetic Archetype_A."""
     slacks_zero = all(abs(float(row[c])) <= 1e-6 for c in SLACK_COLS)
@@ -304,15 +311,16 @@ with tab4:
         pred_arch = str(rf_cls.predict(custom_df)[0])
 
         net_scores = df["E0_NonOriented"].to_numpy() * 100
-        pct_rank = float((net_scores < pred_rf).mean() * 100)
-        tier = "High" if pred_rf >= 75 else ("Moderate" if pred_rf >= 55 else ("Below Average" if pred_rf >= 40 else "Low / High Inefficiency"))
+        pct_rank = int(round((net_scores < pred_rf).mean() * 100))
+        pct_label = _ordinal(pct_rank)
+        tier = "High" if pred_rf >= 75 else ("Moderate" if pred_rf >= 55 else ("Below Avg" if pred_rf >= 40 else "Low"))
 
         st.divider()
         st.markdown(f"### Executive Health Report: **{b_name}**")
         h1, h2, h3, h4 = st.columns(4)
         h1.metric("RF Predicted E0", f"{pred_rf:.1f}%")
         h2.metric("MLP Predicted E0", f"{pred_mlp:.1f}%")
-        h3.metric("Network Percentile (vs 300)", f"{pct_rank:.0f}th pct")
+        h3.metric("Network Percentile (vs 300)", f"{pct_label} pct")
         h4.metric("Efficiency Tier", tier)
 
         st.markdown("#### Executive Diagnostic & Action Plan")
@@ -320,20 +328,20 @@ with tab4:
             st.success(f"**{b_name}** scores near the efficient frontier (**{pred_rf:.1f}%** RF / **{pred_mlp:.1f}%** MLP). Document workflows as a peer benchmark.")
         elif pred_arch == "Stage 1 Bottleneck":
             st.warning(
-                f"**{b_name}** shows a **Stage 1 front-office pattern** (RF **{pred_rf:.1f}%**, MLP **{pred_mlp:.1f}%**, {pct_rank:.0f}th percentile).\n"
+                f"**{b_name}** shows a **Stage 1 front-office pattern** (RF **{pred_rf:.1f}%**, MLP **{pred_mlp:.1f}%**, {pct_label} percentile).\n"
                 f"- Review OpCost (**${c_x1:.2f}M**) and staffing (**{c_x2} FTEs**) relative to green deposits (**${c_z1:.2f}M**).\n"
                 "- Streamline onboarding and reallocate administrative overhead toward ESG account conversion."
             )
         elif pred_arch == "Stage 2 Bottleneck":
             st.error(
-                f"**{b_name}** shows a **Stage 2 revenue/risk pattern** (RF **{pred_rf:.1f}%**, MLP **{pred_mlp:.1f}%**, {pct_rank:.0f}th percentile).\n"
+                f"**{b_name}** shows a **Stage 2 revenue/risk pattern** (RF **{pred_rf:.1f}%**, MLP **{pred_mlp:.1f}%**, {pct_label} percentile).\n"
                 f"- Prioritise Carbon NPL mitigation (**${c_y2:.2f}M**) relative to green revenue (**${c_y1:.2f}M**).\n"
                 "- Tighten underwriting for carbon-intensive borrowers and expand higher-yield green lending."
             )
         else:
             st.info(
                 f"**{b_name}** resembles the synthetic `'Efficient-Profile'` group, yet its predicted efficiency is "
-                f"**{pred_rf:.1f}%** (RF) / **{pred_mlp:.1f}%** (MLP), {pct_rank:.0f}th percentile. "
+                f"**{pred_rf:.1f}%** (RF) / **{pred_mlp:.1f}%** (MLP), {pct_label} percentile. "
                 "Compare each input/output below against the network average — run the LP solver for exact slacks."
             )
 

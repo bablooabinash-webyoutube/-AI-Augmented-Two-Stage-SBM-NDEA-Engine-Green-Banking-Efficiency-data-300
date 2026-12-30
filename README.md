@@ -4,7 +4,23 @@ An educational platform combining **Tone's Two-Stage Network Slack-Based Measure
 
 > **Synthetic Dataset Notice:** All 300 branches in `bank_efficiency_data.csv` and `True_Archetype` labels are simulated for educational demonstration — not real bank data.
 
-## Visual Results
+## Dashboard Tour (View-Only Preview)
+
+Anyone can explore all 4 interactive Streamlit + Plotly tabs right here on GitHub (read-only — no setup needed):
+
+### Tab 1 — Branch Audit & Prescriptive Targets (`BR_001`: 53.1%, Needs Adjustments)
+![Tab 1 Branch Audit and Targets](docs/images/tab1_branch_audit.png)
+
+### Tab 2 — Network Insights, XAI & Held-Out Validation (`n=60` Test)
+![Tab 2 Network Insights, XAI and Validation](docs/images/tab2_insights_xai.png)
+
+### Tab 3 — Live AI Scenario Simulator (RF & MLP Side-by-Side)
+![Tab 3 Live AI Scenario Simulator](docs/images/tab3_simulator.png)
+
+### Tab 4 — Custom Bank Health Audit & Executive Report
+![Tab 4 Custom Bank Health Audit](docs/images/tab4_health_audit.png)
+
+## Quantitative Result Charts
 
 ### Held-Out Surrogate Model Performance (`n=60` Test Split)
 ![SBM surrogate RMSE and R2 comparison](docs/images/surrogate_validation.png)
